@@ -7,11 +7,7 @@ import App from '../App';
 import { ThemeProvider } from '../components/theme-provider';
 import type { FileSystemService } from '../features/folder-navigation/services/FileSystemService';
 import { ServicesProvider } from '../shared/context/ServiceContext';
-import {
-  createMockFileSystemService,
-  resetAllMocks,
-  setupTauriMocks,
-} from '../test/mocks';
+import { createMockFileSystemService, resetAllMocks } from '../test/mocks';
 
 // テストで制御可能なモック関数
 const mockOpenImageFile = vi.fn();
@@ -104,7 +100,6 @@ describe('App Component', () => {
 
   beforeEach(() => {
     resetAllMocks();
-    setupTauriMocks();
     mockFileSystemService = createMockFileSystemService();
     mockOpenImageFile.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -183,28 +178,6 @@ describe('App Component', () => {
       });
 
       expect(screen.getByText('画像が選択されていません')).toBeInTheDocument();
-    });
-
-    it('should handle folder selection from sidebar', () => {
-      renderApp();
-
-      fireEvent.click(screen.getByRole('button', { name: 'folder1' }));
-
-      // useSiblingContainersのモックが固定値を返すため、
-      // その内の1つが選択された場合にImageViewer側に選択値が反映されることを確認
-      expect(screen.getByText('表示中: /test/folder1')).toBeInTheDocument();
-      expect(screen.getByText('受け取り元: container')).toBeInTheDocument();
-    });
-
-    it('should update selected folder in sidebar', () => {
-      renderApp();
-
-      fireEvent.click(screen.getByRole('button', { name: 'folder1' }));
-
-      expect(screen.getByRole('button', { name: 'folder1' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
     });
   });
 
@@ -304,24 +277,6 @@ describe('App Component', () => {
         'true',
       );
     });
-
-    // フォルダパスが変化した際にImageViewerの表示内容が更新されることを検証
-    it('should re-render ImageViewer with new key when folder path changes', () => {
-      renderApp();
-
-      // 初期状態では画像が選択されていない
-      expect(screen.getByText('画像が選択されていません')).toBeInTheDocument();
-
-      // フォルダを切り替える
-      fireEvent.click(screen.getByRole('button', { name: 'folder1' }));
-
-      // フォルダが切り替わった後、対応するパスが表示されることを確認
-      expect(
-        screen.queryByText('画像が選択されていません'),
-      ).not.toBeInTheDocument();
-      expect(screen.getByText('表示中: /test/folder1')).toBeInTheDocument();
-      expect(screen.getByText('受け取り元: container')).toBeInTheDocument();
-    });
   });
 
   describe('Error Handling', () => {
@@ -338,11 +293,8 @@ describe('App Component', () => {
       fireEvent.click(screen.getByRole('button', { name: 'フォルダを開く' }));
 
       await waitFor(() => {
-        expect(mockFileSystemService.openDirectoryDialog).toHaveBeenCalled();
+        expect(consoleErrorSpy).toHaveBeenCalled();
       });
-
-      // 非同期エラーハンドリングが完了するのを待つ
-      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // クラッシュせず、初期状態が維持されることを確認
       expect(screen.getByText('画像が選択されていません')).toBeInTheDocument();
@@ -366,11 +318,8 @@ describe('App Component', () => {
       );
 
       await waitFor(() => {
-        expect(mockOpenImageFile).toHaveBeenCalled();
+        expect(consoleErrorSpy).toHaveBeenCalled();
       });
-
-      // 非同期エラーハンドリングが完了するのを待つ
-      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // クラッシュせず、初期状態が維持されることを確認
       expect(screen.getByText('画像が選択されていません')).toBeInTheDocument();

@@ -48,6 +48,7 @@ export interface AppMenuBarProps {
 // メニューアイテムの型定義
 export type MenuItemData = {
   type: 'item' | 'separator' | 'submenu';
+  key?: string;
   label?: string;
   icon?: React.ReactNode;
   shortcut?: string;
@@ -81,7 +82,7 @@ const fileMenu: MenuItemData[] = [
     shortcut: `${mod}+Shift+O`,
     actionId: 'open-image',
   },
-  { type: 'separator' },
+  { type: 'separator', key: 'file-separator-exit' },
   {
     type: 'item',
     label: '終了',
@@ -96,7 +97,7 @@ const viewMenu: MenuItemData[] = [
     shortcut: 'F11',
     actionId: 'fullscreen',
   },
-  { type: 'separator' },
+  { type: 'separator', key: 'view-separator-fit' },
   {
     type: 'submenu',
     label: '表示モード',
@@ -146,7 +147,7 @@ const viewMenu: MenuItemData[] = [
       },
     ],
   },
-  { type: 'separator' },
+  { type: 'separator', key: 'view-separator-controls' },
   {
     type: 'item',
     label: 'コントロール表示切り替え',
@@ -169,7 +170,7 @@ function renderMenuItems(
     if (item.type === 'separator') {
       return (
         <MenubarSeparator
-          key={`separator-${item.actionId}`}
+          key={item.key ?? `separator-${index}`}
           className="bg-border"
         />
       );
@@ -209,7 +210,7 @@ export const AppMenuBar = ({
 }: AppMenuBarProps) => {
   return (
     <header
-      className={`flex items-center border-border border-b bg-background px-1 text-foreground ${className}`}
+      className={`border-border bg-background text-foreground flex items-center border-b px-1 ${className}`}
       style={style}
       {...(isDraggable ? { 'data-tauri-drag-region': true } : {})}
     >

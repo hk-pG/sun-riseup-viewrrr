@@ -1,13 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalFolderContainer } from '@/features/folder-navigation';
-import type { ImageContainer } from '@/features/image-viewer';
 import { ServicesProvider } from '../../../../shared/context/ServiceContext';
 import { useImages } from '../../../../shared/hooks/data/useImages';
 import {
   createMockFileSystemService,
   resetAllMocks,
-  setupTauriMocks,
 } from '../../../../test/mocks';
 import { ImageViewer } from '../..';
 
@@ -16,7 +14,6 @@ vi.mock('../../../../shared/hooks/data/useImages');
 describe('ImageViewer', () => {
   beforeEach(() => {
     resetAllMocks();
-    setupTauriMocks();
   });
 
   const renderComponent = (props: React.ComponentProps<typeof ImageViewer>) => {
@@ -60,24 +57,6 @@ describe('ImageViewer', () => {
         '/test/folder',
         createMockFileSystemService(),
       );
-      renderComponent({ container });
-
-      expect(mockUseImages).toHaveBeenCalledWith(container);
-    });
-
-    it('should initialize with container only when provided', () => {
-      const mockUseImages = vi.mocked(useImages);
-      const container: ImageContainer = {
-        getCacheKey: () => 'container:/test/folder',
-        listHandles: vi.fn().mockResolvedValue([]),
-        resolveRange: vi.fn().mockResolvedValue([]),
-      };
-      mockUseImages.mockReturnValue({
-        images: [],
-        isLoading: false,
-        error: null,
-      });
-
       renderComponent({ container });
 
       expect(mockUseImages).toHaveBeenCalledWith(container);
@@ -165,6 +144,16 @@ describe('ImageViewer', () => {
       fireEvent.wheel(stage, { deltaY: 80 });
 
       expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    });
+    it('uses the same right-opening navigation from the keyboard', () => {
+      renderWithImages();
+      const stage = screen.getByRole('application');
+
+      expect(stage).toHaveFocus();
+      fireEvent.keyDown(stage, { key: 'ArrowLeft' });
+      expect(screen.getByText('2 / 2')).toBeInTheDocument();
+      fireEvent.keyDown(stage, { key: 'ArrowRight' });
+      expect(screen.getByText('1 / 2')).toBeInTheDocument();
     });
   });
 });

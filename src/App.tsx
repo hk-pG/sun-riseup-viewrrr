@@ -111,10 +111,10 @@ function App({ initialState }: { initialState?: Partial<AppState> }) {
 
   return (
     <ErrorBoundary>
-      <div className="flex h-screen flex-col bg-background">
+      <div className="bg-background flex h-screen flex-col">
         <AppMenuBar onMenuAction={handleMenuAction} />
 
-        <div className="flex min-h-0 flex-1 overflow-hidden text-foreground">
+        <div className="text-foreground flex min-h-0 flex-1 overflow-hidden">
           <Sidebar
             folders={folderInfo}
             selectedFolder={selectedFolder}

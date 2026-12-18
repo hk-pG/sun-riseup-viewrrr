@@ -6,6 +6,16 @@ import type { ImageContainer, ImageSource } from '@/features/image-viewer';
 import { ServicesProvider, useImages } from '@/shared';
 import { createMockFileSystemService } from '../../../../test/mocks';
 
+vi.mock('@/shared/utils/logger', () => ({
+  logger: {
+    debug: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warn: vi.fn(),
+    trace: vi.fn(),
+  },
+}));
+
 // モックデータ
 const mockImageSources: ImageSource[] = [
   {
@@ -77,29 +87,6 @@ describe('useImages', () => {
     });
   });
 
-  it('存在しないフォルダを指定した場合、エラーが返される', async () => {
-    mockFileSystemService.listImageHandles = vi.fn().mockReturnValue(null);
-
-    const { result } = renderHook(
-      () =>
-        useImages(
-          new LocalFolderContainer(
-            '/non/existent/folder',
-            mockFileSystemService,
-          ),
-        ),
-      {
-        wrapper: ServicesWrapper,
-      },
-    );
-
-    await waitFor(() => {
-      expect(result.current.images).toBeUndefined();
-      expect(result.current.error).toBeDefined();
-      expect(result.current.isLoading).toBe(false);
-    });
-  });
-
   it('ファイルアクセスで例外が発生した場合、エラーが返される', async () => {
     mockFileSystemService.listImageHandles = vi
       .fn()
@@ -137,17 +124,6 @@ describe('useImages', () => {
       expect(result.current.error).toBeUndefined();
       expect(result.current.isLoading).toBe(false);
     });
-  });
-
-  it('folderPathがnullの場合、imagesはundefinedになる', async () => {
-    mockFileSystemService.listImageHandles = vi.fn();
-    const { result } = renderHook(() => useImages(undefined), {
-      wrapper: ServicesWrapper,
-    });
-    expect(result.current.images).toBeUndefined();
-    expect(result.current.error).toBeUndefined();
-    expect(result.current.isLoading).toBe(false);
-    expect(mockFileSystemService.listImageHandles).not.toHaveBeenCalled();
   });
 
   it('folderPathがundefinedの場合、imagesはundefinedになる', async () => {

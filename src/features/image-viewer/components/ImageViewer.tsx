@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useTransition,
 } from 'react';
 import type { ImageContainer } from '@/features/image-viewer/types/ImageContainer';
 import type { ImageSource } from '@/features/image-viewer/types/ImageSource';
@@ -18,12 +17,13 @@ import type {
   ViewerSettings,
 } from '@/features/image-viewer/types/viewerTypes';
 import { useImages } from '@/shared/hooks/data/useImages';
+import { useControlsVisibility } from '../hooks/useControlsVisibility';
+import { useKeyboardHandler } from '../hooks/useKeyboardHandler';
+import { useViewerActions } from '../hooks/useViewerActions';
 import {
   createCustomKeyboardMapping,
   createDefaultKeyboardMapping,
-} from '@/shared/utils/keyboardUtils';
-import { useControlsVisibility } from '../hooks/useControlsVisibility';
-import { useKeyboardHandler } from '../hooks/useKeyboardHandler';
+} from '../keyboard/keyboardUtils';
 import { ImageDisplay } from './ImageDisplay';
 import { ViewerControls } from './ViewerControls';
 
@@ -47,16 +47,6 @@ export interface ImageViewerProps {
   className?: string;
 }
 
-const defaultSettings: ViewerSettings = {
-  fitMode: 'both',
-  zoom: 1,
-  rotation: 0,
-  backgroundColor: 'var(--viewer-bg, oklch(0.13 0 0))',
-  showControls: true,
-  autoHideControls: true,
-  controlsTimeout: 1200,
-};
-
 const stageLabelClass = 'text-lg text-white/55';
 
 export function ImageViewer({
@@ -67,19 +57,14 @@ export function ImageViewer({
   callbacks,
   className = '',
 }: ImageViewerProps) {
-  const mergedSettings = {
-    ...defaultSettings,
-    ...userSettings,
-  };
-
-  const imageSource = container;
-  const { images = [], isLoading, error } = useImages(imageSource);
+  const { images = [], isLoading, error } = useImages(container);
   const [loading, setLoading] = useState(true);
 
-  const [, startTransition] = useTransition();
-
-  const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [settings, setSettings] = useState<ViewerSettings>(mergedSettings);
+  const { currentIndex, dispatch, settings } = useViewerActions({
+    images,
+    initialIndex,
+    userSettings,
+  });
   const containerRef = useRef<HTMLDivElement>(null);
 
   const currentImage = images[currentIndex];
@@ -94,116 +79,51 @@ export function ImageViewer({
     settings.controlsTimeout,
   );
 
-  const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => {
-      if (prev >= images.length - 1) return prev;
-      const newIndex = prev + 1;
-      callbacks?.onImageChange?.(newIndex, images[newIndex]);
-      return newIndex;
-    });
-    reveal();
-  }, [images, callbacks, reveal]);
-
-  const goToPrevious = useCallback(() => {
-    setCurrentIndex((prev) => {
-      if (prev <= 0) return prev;
-      const newIndex = prev - 1;
-      callbacks?.onImageChange?.(newIndex, images[newIndex]);
-      return newIndex;
-    });
-    reveal();
-  }, [images, callbacks, reveal]);
-
-  const zoomIn = useCallback(() => {
-    startTransition(() => {
-      setSettings((prev) => {
-        if (prev.zoom >= 5) return prev;
-        const newZoom = Math.min(prev.zoom * 1.2, 5);
-        callbacks?.onZoomChange?.(newZoom);
-        return { ...prev, zoom: newZoom };
-      });
-    });
-  }, [callbacks]);
-
-  const zoomOut = useCallback(() => {
-    startTransition(() => {
-      setSettings((prev) => {
-        if (prev.zoom <= 0.1) return prev;
-        const newZoom = Math.max(prev.zoom / 1.2, 0.1);
-        callbacks?.onZoomChange?.(newZoom);
-        return { ...prev, zoom: newZoom };
-      });
-    });
-  }, [callbacks]);
-
-  const resetZoom = useCallback(() => {
-    startTransition(() => {
-      setSettings((prev) => {
-        if (prev.zoom === 1) return prev;
-        callbacks?.onZoomChange?.(1);
-        return { ...prev, zoom: 1 };
-      });
-    });
-  }, [callbacks]);
-
-  const goToFirst = useCallback(() => {
-    setCurrentIndex((prev) => {
-      if (prev === 0 || images.length === 0) return prev;
-      callbacks?.onImageChange?.(0, images[0]);
-      return 0;
-    });
-    reveal();
-  }, [images, callbacks, reveal]);
-
-  const goToLast = useCallback(() => {
-    setCurrentIndex((prev) => {
-      const last = images.length - 1;
-      if (last < 0 || prev === last) return prev;
-      callbacks?.onImageChange?.(last, images[last]);
-      return last;
-    });
-    reveal();
-  }, [images, callbacks, reveal]);
+  const turnPage = useCallback(
+    (action: 'nextImage' | 'previousImage') => {
+      dispatch(action);
+      reveal();
+    },
+    [dispatch, reveal],
+  );
 
   const handleAction = useCallback(
     (action: ActionType, event: KeyboardEvent) => {
       switch (action) {
         case 'nextImage':
-          goToNext();
-          break;
         case 'previousImage':
-          goToPrevious();
+          turnPage(action);
           break;
         case 'firstImage':
-          goToFirst();
-          break;
         case 'lastImage':
-          goToLast();
+          reveal();
+          dispatch(action);
           break;
         case 'zoomIn':
-          zoomIn();
-          break;
         case 'zoomOut':
-          zoomOut();
-          break;
         case 'resetZoom':
-          resetZoom();
+          dispatch(action);
           break;
         default:
           callbacks?.onCustomAction?.(action, event);
       }
     },
-    [
-      goToNext,
-      goToPrevious,
-      goToFirst,
-      goToLast,
-      zoomIn,
-      zoomOut,
-      resetZoom,
-      callbacks,
-    ],
+    [turnPage, dispatch, reveal, callbacks],
   );
+
+  const previousIndex = useRef(currentIndex);
+  useEffect(() => {
+    if (previousIndex.current === currentIndex) return;
+    previousIndex.current = currentIndex;
+    if (currentImage) callbacks?.onImageChange?.(currentIndex, currentImage);
+  }, [callbacks, currentImage, currentIndex]);
+
+  const previousZoom = useRef(settings.zoom);
+  useEffect(() => {
+    if (previousZoom.current === settings.zoom) return;
+    previousZoom.current = settings.zoom;
+    callbacks?.onZoomChange?.(settings.zoom);
+  }, [callbacks, settings.zoom]);
 
   const builtInMapping = useMemo(() => {
     const base = createDefaultKeyboardMapping(handleAction);
@@ -247,9 +167,9 @@ export function ImageViewer({
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - rect.left;
     if (x < rect.width / 2) {
-      goToNext();
+      turnPage('nextImage');
     } else {
-      goToPrevious();
+      turnPage('previousImage');
     }
   };
 
@@ -260,9 +180,9 @@ export function ImageViewer({
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       if (event.deltaY > 0) {
-        goToNext();
+        turnPage('nextImage');
       } else if (event.deltaY < 0) {
-        goToPrevious();
+        turnPage('previousImage');
       }
     };
 
@@ -270,11 +190,11 @@ export function ImageViewer({
     return () => {
       el.removeEventListener('wheel', onWheel);
     };
-  }, [goToNext, goToPrevious]);
+  }, [turnPage]);
 
   useEffect(() => {
-    setSettings((prev) => ({ ...prev, ...userSettings }));
-  }, [userSettings]);
+    containerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     setLoading(isLoading);
@@ -308,6 +228,7 @@ export function ImageViewer({
   }
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: useKeyboardHandler supplies equivalent page navigation on this element.
     <div
       ref={containerRef}
       role="application"
@@ -315,7 +236,7 @@ export function ImageViewer({
       style={{ backgroundColor: settings.backgroundColor }}
       onMouseMove={handleMouseMove}
       onClick={handleStageClick}
-      onKeyDown={() => {
+      onPointerDown={() => {
         containerRef.current?.focus();
       }}
       tabIndex={-1}

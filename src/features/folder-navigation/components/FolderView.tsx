@@ -36,20 +36,20 @@ export function FolderView({
       type="button"
       aria-pressed={isSelected}
       className={cn(
-        'flex w-full cursor-pointer flex-col gap-1.5 p-1.5 text-left transition-colors hover:bg-sidebar-accent',
-        isSelected && 'bg-sidebar-accent ring-1 ring-sidebar-ring ring-inset',
+        'hover:bg-sidebar-accent flex w-full cursor-pointer flex-col gap-1.5 p-1.5 text-left transition-colors',
+        isSelected && 'bg-sidebar-accent ring-sidebar-ring ring-1 ring-inset',
         className,
       )}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}
     >
-      <div className="aspect-[2/3] w-full overflow-hidden bg-muted">
+      <div className="bg-muted aspect-[2/3] w-full overflow-hidden">
         {(() => {
           if (isLoading) {
             return (
               <div
                 data-testid="thumbnail-loading"
-                className="h-full w-full animate-pulse bg-muted-foreground/20"
+                className="bg-muted-foreground/20 h-full w-full animate-pulse"
               />
             );
           }
@@ -66,7 +66,7 @@ export function FolderView({
           }
 
           return (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+            <div className="text-muted-foreground flex h-full w-full items-center justify-center">
               <LucideFolder className="size-8" />
             </div>
           );
@@ -77,7 +77,7 @@ export function FolderView({
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <p className="cursor-help truncate text-sidebar-foreground text-sm leading-tight">
+              <p className="text-sidebar-foreground cursor-help truncate text-sm leading-tight">
                 {folder.name}
               </p>
             </TooltipTrigger>

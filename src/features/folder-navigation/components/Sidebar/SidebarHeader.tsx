@@ -15,7 +15,7 @@ export function SidebarHeader({
 }: SidebarHeaderProps) {
   return (
     <h2
-      className={`border-sidebar-border border-b px-2 py-1 font-medium text-sidebar-foreground text-xs ${className}`}
+      className={`border-sidebar-border text-sidebar-foreground border-b px-2 py-1 text-xs font-medium ${className}`}
     >
       {title}
     </h2>

@@ -12,7 +12,7 @@ export function ViewerControls({
 
   return (
     <div
-      className={`pointer-events-none absolute top-2 right-2 rounded-sm bg-black/40 px-2 py-0.5 text-white/90 text-xs tabular-nums ${className}`}
+      className={`pointer-events-none absolute top-2 right-2 rounded-sm bg-black/40 px-2 py-0.5 text-xs text-white/90 tabular-nums ${className}`}
       aria-live="polite"
     >
       {displayIndex} / {totalImages}
