@@ -35,10 +35,10 @@ export function Sidebar({
 
   return (
     <aside
-      className={`border-sidebar-border bg-sidebar text-sidebar-foreground flex min-h-0 flex-col`}
+      className={`border-sidebar-border bg-sidebar text-sidebar-foreground flex min-h-0 flex-col border-r`}
       style={{ width, ...style }}
     >
-      <div className="flex min-h-0 flex-1 flex-col p-2">
+      <div className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader />
         <SidebarContent
           folders={folders}

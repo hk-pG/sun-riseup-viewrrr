@@ -51,9 +51,9 @@ export function KeyboardShortcutHelp({
   };
 
   return (
-    <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div
-        className={`bg-card text-card-foreground mx-4 max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-lg shadow-xl ${className}`}
+        className={`border-border bg-card text-card-foreground mx-4 max-h-[80vh] w-full max-w-2xl overflow-hidden rounded-md border ${className}`}
       >
         <div className="border-border border-b p-6">
           <div className="mb-4 flex items-center justify-between">
@@ -108,7 +108,7 @@ export function KeyboardShortcutHelp({
                       ))}
                     </div>
                     {item.shortcuts[0]?.description && (
-                      <p className="mt-1 text-sm text-gray-500">
+                      <p className="text-muted-foreground mt-1 text-sm">
                         {item.shortcuts[0].description}
                       </p>
                     )}
@@ -119,8 +119,8 @@ export function KeyboardShortcutHelp({
           )}
         </div>
 
-        <div className="border-t border-gray-200 bg-gray-50 p-4">
-          <p className="text-center text-sm text-gray-600">
+        <div className="border-border bg-muted border-t p-4">
+          <p className="text-muted-foreground text-center text-sm">
             設定は呼び出し元で変更できます
           </p>
         </div>

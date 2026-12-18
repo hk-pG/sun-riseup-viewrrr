@@ -9,6 +9,7 @@ import { AppMenuBar, useAppActions } from './features/app-shell';
 import {
   type FolderInfo,
   LocalFolderContainer,
+  SIDEBAR_CONFIG,
   Sidebar,
   useOpenImageFile,
   useSiblingContainers,
@@ -111,16 +112,14 @@ function App({ initialState }: { initialState?: Partial<AppState> }) {
   return (
     <ErrorBoundary>
       <div className="bg-background flex h-screen flex-col">
-        <div data-tauri-drag-region className="draggable h-16">
-          <AppMenuBar isDraggable={true} onMenuAction={handleMenuAction} />
-        </div>
+        <AppMenuBar onMenuAction={handleMenuAction} />
 
-        <div className="bg-background text-foreground flex flex-1 overflow-hidden">
+        <div className="text-foreground flex min-h-0 flex-1 overflow-hidden">
           <Sidebar
             folders={folderInfo}
             selectedFolder={selectedFolder}
             onFolderSelect={handleFolderSelect}
-            width={280}
+            width={SIDEBAR_CONFIG.DEFAULT_WIDTH}
             loading={isPending}
           />
           <ImageViewer
