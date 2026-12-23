@@ -4,3 +4,8 @@ allowBuilds:
   "@biomejs/biome": true
   "@tailwindcss/oxide": true
   esbuild: true
+
+# cross-spawn 7.0.6 の Windows でのコマンド・引数注入（Dependabot #46, #48, #49）への対処。
+# @shadcn/ui -> execa 経由の推移依存なので、ここで修正版以上に固定する。#263 の main 反映。
+overrides:
+  cross-spawn: ">=7.1.1 <8"
