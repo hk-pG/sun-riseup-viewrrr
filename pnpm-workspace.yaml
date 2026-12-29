@@ -9,3 +9,6 @@ allowBuilds:
 # @shadcn/ui -> execa 経由の推移依存なので、ここで修正版以上に固定する。#263 の main 反映。
 overrides:
   cross-spawn: ">=7.1.1 <8"
+  # es-toolkit <1.53.1 の compat template 問題（Dependabot #51）への対処。
+  # commitlint 21.3.0 でも依存範囲は ^1.46.0 のままで 1.50.0 が残るため、ここで固定する。
+  es-toolkit: ">=1.53.1 <2"
